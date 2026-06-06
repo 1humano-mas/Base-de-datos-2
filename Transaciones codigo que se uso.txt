@@ -1,0 +1,42 @@
+CREATE TABLE usuarios (
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(100),
+    apellido VARCHAR(100),
+    email VARCHAR(100) UNIQUE
+);
+
+CREATE TABLE cuenta (
+    id SERIAL PRIMARY KEY,
+    usuario_id INTEGER REFERENCES usuarios(id),
+    monto NUMERIC CHECK (monto >= 0)
+);
+
+INSERT INTO usuarios (nombre, apellido, email) 
+VALUES ('Cristiano', 'Ronaldo', 'cristiano@email.com'), 
+       ('Leonel', 'Messi', 'messi@email.com');
+
+INSERT INTO cuenta (usuario_id, monto) 
+VALUES (1, 500000000), 
+       (2, 100000000);
+
+BEGIN;
+UPDATE cuenta SET monto = monto - 50000000 WHERE usuario_id = 1;
+UPDATE cuenta SET monto = monto + 50000000 WHERE usuario_id = 2;
+COMMIT;
+
+SELECT u.nombre, u.apellido, c.monto 
+FROM usuarios u 
+JOIN cuenta c ON u.id = c.usuario_id;
+
+
+BEGIN;
+UPDATE cuenta SET monto = monto - 1000 WHERE usuario_id = 1;
+
+BEGIN; 
+UPDATE cuenta SET monto = monto + 500 WHERE usuario_id = 1;
+
+ROLLBACK;
+
+BEGIN;
+UPDATE cuenta SET monto = monto - 1000000 WHERE usuario_id = 1;
+ROLLBACK; 
